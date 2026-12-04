@@ -45,6 +45,12 @@ def client() -> Generator[TestClient, None, None]:
 
 
 @pytest.fixture
+def db_session() -> Generator[Session, None, None]:
+    with TestingSessionLocal() as session:
+        yield session
+
+
+@pytest.fixture
 def seeded_users() -> dict[str, str]:
     with TestingSessionLocal() as db:
         for name, email, role in [

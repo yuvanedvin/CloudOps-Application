@@ -190,13 +190,24 @@ make down        # Stop the stack
 - API: http://localhost:8000
 - API docs: http://localhost:8000/docs
 
-Seeded demo accounts (controlled by `SEED_DEMO_USERS`):
+Seeded demo accounts (controlled by `SEED_DEMO_USERS`, created by `make seed`):
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | `admin@cloudops.dev` | `ChangeMe123!` |
+| Admin | `admin2@cloudops.dev` | `ChangeMe123!` |
 | Developer | `developer@cloudops.dev` | `ChangeMe123!` |
+| Developer | `developer2@cloudops.dev` | `ChangeMe123!` |
+| Developer | `developer3@cloudops.dev` | `ChangeMe123!` |
 | Approver | `approver@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver2@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver3@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver4@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver5@cloudops.dev` | `ChangeMe123!` |
+
+`APPROVER` is the verification role for production approvals. Account lists are
+set with `SEED_ADMIN_EMAILS`, `SEED_DEVELOPER_EMAILS`, and
+`SEED_APPROVER_EMAILS` (comma-separated).
 
 ### Run without Docker
 

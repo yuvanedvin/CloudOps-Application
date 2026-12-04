@@ -53,8 +53,17 @@ dev-frontend:
 migrate:
 	cd $(BACKEND_DIR) && .venv/bin/alembic upgrade head
 
-seed:
-	cd $(BACKEND_DIR) && .venv/bin/python -m app.db.init_db
+seed: ## Create demo users (uses backend/.venv, or a one-off Docker container)
+	@if [ -x "$(BACKEND_PY)" ]; then \
+		cd $(BACKEND_DIR) && .venv/bin/python -m app.db.init_db; \
+	elif command -v docker >/dev/null 2>&1; then \
+		echo "backend/.venv not found; seeding through a one-off Docker container."; \
+		$(COMPOSE) run --rm backend sh -c "alembic upgrade head && python -m app.db.init_db"; \
+	else \
+		echo "Cannot seed: backend/.venv is missing and Docker is unavailable."; \
+		echo "Run 'make install' for host-based development, or 'make up' for Docker."; \
+		exit 1; \
+	fi
 
 test: test-backend test-frontend
 
