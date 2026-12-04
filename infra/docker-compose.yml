@@ -28,11 +28,8 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
       CORS_ORIGINS: http://localhost:5173,http://localhost:4173
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
-      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-true}
-      SEED_PASSWORD: ${SEED_PASSWORD:-ChangeMe123!}
     command: >
       sh -c "alembic upgrade head &&
-             python -m app.db.init_db &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8000:8000"

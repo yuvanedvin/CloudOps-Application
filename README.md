@@ -55,15 +55,33 @@ make up
 
 The frontend is available at <http://localhost:5173> and the API at <http://localhost:8000>. API documentation is at <http://localhost:8000/docs>.
 
-The local stack seeds three demo users on first start:
+The Docker stack does not seed demo users on startup. After `make up`, run:
+
+```bash
+make seed
+```
+
+`make seed` uses `backend/.venv` when it exists; otherwise it runs a one-off
+container against the Compose database. Seeding is restricted to `APP_ENV=local`
+and can be disabled with `SEED_DEMO_USERS=false`. The account lists are
+configurable with `SEED_ADMIN_EMAILS`, `SEED_DEVELOPER_EMAILS`, and
+`SEED_APPROVER_EMAILS` (comma-separated).
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | `admin@cloudops.dev` | `ChangeMe123!` |
+| Admin | `admin2@cloudops.dev` | `ChangeMe123!` |
 | Developer | `developer@cloudops.dev` | `ChangeMe123!` |
+| Developer | `developer2@cloudops.dev` | `ChangeMe123!` |
+| Developer | `developer3@cloudops.dev` | `ChangeMe123!` |
 | Approver | `approver@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver2@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver3@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver4@cloudops.dev` | `ChangeMe123!` |
+| Approver | `approver5@cloudops.dev` | `ChangeMe123!` |
 
-Demo users are controlled by `SEED_DEMO_USERS` and must be disabled in shared environments.
+`APPROVER` is CloudOps's verification role: it approves or rejects production
+deployments. Demo users are created only by the explicit `make seed` command.
 
 ### 3. Verify the API
 

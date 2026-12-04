@@ -5,6 +5,11 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _split_csv(value: str) -> list[str]:
+    """Parse a comma-separated setting into normalized, non-empty values."""
+    return [item.strip().lower() for item in value.split(",") if item.strip()]
+
+
 class Settings(BaseSettings):
     """Runtime configuration loaded from environment variables or .env."""
 
@@ -38,9 +43,27 @@ class Settings(BaseSettings):
 
     seed_demo_users: bool = True
     seed_password: str = "ChangeMe123!"
-    seed_admin_email: str = "admin@cloudops.dev"
-    seed_developer_email: str = "developer@cloudops.dev"
-    seed_approver_email: str = "approver@cloudops.dev"
+    # Comma-separated demo accounts per role. Duplicates are ignored.
+    seed_admin_emails: str = "admin@cloudops.dev,admin2@cloudops.dev"
+    seed_developer_emails: str = (
+        "developer@cloudops.dev,developer2@cloudops.dev,developer3@cloudops.dev"
+    )
+    seed_approver_emails: str = (
+        "approver@cloudops.dev,approver2@cloudops.dev,approver3@cloudops.dev,"
+        "approver4@cloudops.dev,approver5@cloudops.dev"
+    )
+
+    @property
+    def seed_admin_email_list(self) -> list[str]:
+        return _split_csv(self.seed_admin_emails)
+
+    @property
+    def seed_developer_email_list(self) -> list[str]:
+        return _split_csv(self.seed_developer_emails)
+
+    @property
+    def seed_approver_email_list(self) -> list[str]:
+        return _split_csv(self.seed_approver_emails)
 
     @field_validator("log_level")
     @classmethod
