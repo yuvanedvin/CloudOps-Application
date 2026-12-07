@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { getCurrentUser, login as loginRequest } from '../../api/auth';
+import { getCurrentUser, login as loginRequest, updateCurrentUser } from '../../api/auth';
 import { getAccessToken, setAccessToken } from '../../api/client';
 import type { User } from '../../types';
 import { AuthContext } from './auth-context';
@@ -55,9 +55,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateProfile = useCallback(async (name: string) => {
+    const token = getAccessToken();
+    const updatedUser = await updateCurrentUser(name);
+    if (token === getAccessToken()) {
+      setUser(updatedUser);
+    }
+  }, []);
+
   const value = useMemo(
-    () => ({ user, isLoading, login, logout }),
-    [user, isLoading, login, logout],
+    () => ({ user, isLoading, login, logout, updateProfile }),
+    [user, isLoading, login, logout, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

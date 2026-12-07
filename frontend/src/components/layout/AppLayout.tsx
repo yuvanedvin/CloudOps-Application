@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../../features/auth/useAuth';
 import { initials, roleLabel } from '../../lib/format';
@@ -47,6 +47,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/approvals': 'Approvals',
   '/audit': 'Audit log',
   '/users': 'Users',
+  '/profile': 'My profile',
 };
 
 function NavIcon({ name }: { name: IconName }) {
@@ -192,6 +193,9 @@ export function AppLayout() {
               <strong>{user.name}</strong>
               <span>{roleLabel(user.role)}</span>
             </div>
+            <Link className="btn btn-ghost btn-sm" to="/profile">
+              My profile
+            </Link>
             <button className="btn btn-ghost btn-sm" onClick={logout}>
               Sign out
             </button>

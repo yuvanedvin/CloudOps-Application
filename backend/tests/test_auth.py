@@ -78,6 +78,60 @@ def test_login_and_current_user(client: TestClient, seeded_users, developer_head
     assert response.status_code == 200
     assert response.json()["email"] == seeded_users["developer"]
     assert response.json()["role"] == "DEVELOPER"
+    assert set(response.json()) == {
+        "id",
+        "name",
+        "email",
+        "role",
+        "is_active",
+        "created_at",
+        "updated_at",
+    }
+
+
+def test_profile_requires_authentication(client: TestClient) -> None:
+    assert client.get("/api/v1/auth/me").status_code == 401
+    assert client.patch("/api/v1/auth/me", json={"name": "New name"}).status_code == 401
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": "Bearer invalid-token"}).status_code
+        == 401
+    )
+
+
+def test_update_profile(client: TestClient, developer_headers, db_session: Session) -> None:
+    previous = client.get("/api/v1/auth/me", headers=developer_headers).json()
+    response = client.patch(
+        "/api/v1/auth/me", headers=developer_headers, json={"name": "  Updated Developer  "}
+    )
+    assert response.status_code == 200
+    updated = response.json()
+    assert updated == {**previous, "name": "Updated Developer", "updated_at": updated["updated_at"]}
+    assert client.get("/api/v1/auth/me", headers=developer_headers).json() == updated
+    event = db_session.scalar(select(AuditEvent).where(AuditEvent.action == "UPDATE"))
+    assert event is not None
+    assert str(event.user_id) == str(event.entity_id) == previous["id"]
+    assert event.details == {"fields": ["name"]}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"name": "  "},
+        {"name": "x" * 101},
+        {"name": "invalid\0name"},
+        {"name": "New name", "role": "ADMIN"},
+        {"name": "New name", "is_active": False},
+        {"name": "New name", "email": "other@example.com"},
+        {"name": "New name", "password": "test password"},
+        {"name": "New name", "id": "other-user"},
+    ],
+)
+def test_profile_rejects_invalid_updates(
+    client: TestClient, developer_headers, payload: dict[str, object]
+) -> None:
+    response = client.patch("/api/v1/auth/me", headers=developer_headers, json=payload)
+    assert response.status_code == 422
+    assert client.get("/api/v1/auth/me", headers=developer_headers).json()["name"] == "Developer"
 
 
 def test_login_rejects_invalid_password(client: TestClient, seeded_users) -> None:

@@ -10,7 +10,7 @@ from app.models.enums import Role
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import RegistrationRequest
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import ProfileUpdate, UserCreate, UserUpdate
 from app.services.audit_service import AuditService
 
 
@@ -77,6 +77,11 @@ class UserService:
         self.db.commit()
         self.db.refresh(user)
         return user
+
+    def update_profile(self, user: User, payload: ProfileUpdate) -> User:
+        if user.name == payload.name:
+            return user
+        return self.update(user.id, UserUpdate(name=payload.name), actor_id=user.id)
 
     def update(self, user_id: UUID, payload: UserUpdate, actor_id: UUID | None = None) -> User:
         user = self.get(user_id)
