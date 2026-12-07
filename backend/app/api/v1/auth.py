@@ -6,7 +6,7 @@ from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import LoginRequest, RegistrationRequest, TokenResponse
-from app.schemas.user import UserRead
+from app.schemas.user import ProfileUpdate, UserRead
 from app.services.audit_service import AuditService
 from app.services.user_service import UserService
 
@@ -40,6 +40,15 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     return TokenResponse(access_token=token, user=UserRead.model_validate(user))
 
 
-@router.get("/me", response_model=UserRead)
+@router.get("/me", response_model=UserRead, responses={401: {"description": "Unauthenticated"}})
 def me(current_user: User = Depends(get_current_user)) -> User:
     return current_user
+
+
+@router.patch("/me", response_model=UserRead, responses={401: {"description": "Unauthenticated"}})
+def update_me(
+    payload: ProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    return UserService(db).update_profile(current_user, payload)

@@ -7,6 +7,7 @@ import { ApplicationsPage } from '../features/applications/ApplicationsPage';
 import { ApprovalsPage } from '../features/approvals/ApprovalsPage';
 import { AuditPage } from '../features/audit/AuditPage';
 import { LoginPage } from '../features/auth/LoginPage';
+import { ProfilePage } from '../features/auth/ProfilePage';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
@@ -22,6 +23,7 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="applications" element={<ApplicationsPage />} />
           <Route path="applications/:applicationId" element={<ApplicationDetailPage />} />
           <Route path="deployments" element={<DeploymentsPage />} />

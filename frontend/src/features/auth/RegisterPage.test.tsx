@@ -14,7 +14,15 @@ afterEach(() => {
 function submitRegistration() {
   vi.stubGlobal('localStorage', { getItem: () => null });
   render(
-    <AuthContext.Provider value={{ user: null, isLoading: false, login: vi.fn(), logout: vi.fn() }}>
+    <AuthContext.Provider
+      value={{
+        user: null,
+        isLoading: false,
+        login: vi.fn(),
+        logout: vi.fn(),
+        updateProfile: vi.fn(),
+      }}
+    >
       <MemoryRouter initialEntries={['/register']}>
         <Routes>
           <Route path="/register" element={<RegisterPage />} />

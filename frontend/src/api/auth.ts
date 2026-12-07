@@ -18,3 +18,10 @@ export async function login(email: string, password: string): Promise<TokenRespo
 export async function getCurrentUser(): Promise<User> {
   return apiRequest<User>('/auth/me');
 }
+
+export async function updateCurrentUser(name: string): Promise<User> {
+  return apiRequest<User>('/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  });
+}
