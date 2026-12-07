@@ -1,11 +1,15 @@
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.config import get_settings
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.security import hash_password, verify_password
+from app.models.enums import Role
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
+from app.schemas.auth import RegistrationRequest
 from app.schemas.user import UserCreate, UserUpdate
 from app.services.audit_service import AuditService
 
@@ -33,6 +37,18 @@ class UserService:
             raise NotFoundError("User not found")
         return user
 
+    def register(self, payload: RegistrationRequest) -> User:
+        if not get_settings().allow_self_registration:
+            raise ForbiddenError("Self-registration is disabled")
+        return self.create(
+            UserCreate(
+                name=payload.name,
+                email=payload.email,
+                password=payload.password,
+                role=Role.DEVELOPER,
+            )
+        )
+
     def create(self, payload: UserCreate, actor_id: UUID | None = None) -> User:
         email = payload.email.lower()
         if self.repository.get_by_email(email) is not None:
@@ -44,7 +60,13 @@ class UserService:
             password_hash=hash_password(payload.password),
             role=payload.role,
         )
-        self.repository.add(user)
+        try:
+            self.repository.add(user)
+        except IntegrityError as exc:
+            self.db.rollback()
+            if self.repository.get_by_email(email) is not None:
+                raise ConflictError("A user with this email already exists") from exc
+            raise
         self.audit.record(
             actor_id,
             "CREATE",

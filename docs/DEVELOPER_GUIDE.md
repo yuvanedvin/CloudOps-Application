@@ -169,12 +169,23 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full target tree and component 
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | One of these or `DATABASE_URL` | `localhost`, `5432`, `cloudops` | Used to build the URL when `DATABASE_URL` is unset |
 | `JWT_SECRET` | Local only | `change-me` | In AWS, load from Secrets Manager |
 | `JWT_ALGORITHM` | Yes | `HS256` | Or `RS256` with a managed key pair |
+| `ALLOW_SELF_REGISTRATION` | No | `false` | Enables public creation of active developer accounts |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Yes | `30` | Keep short |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | If refresh tokens | `7` | Rotate on use |
 | `GITHUB_WEBHOOK_SECRET` | Yes for webhooks | `change-me` | From Secrets Manager in AWS |
 | `CORS_ORIGINS` | Yes | `http://localhost:5173` | Comma-separated allowlist |
 | `LOG_LEVEL` | No | `INFO` | `DEBUG` locally only |
 | `AWS_REGION` | In AWS | `ap-south-1` | Confirm the chosen region |
+
+### Self-registration
+
+Set `ALLOW_SELF_REGISTRATION=true` in `backend/.env` for a native backend and restart it.
+For Docker Compose, run `ALLOW_SELF_REGISTRATION=true make up` from the repository root.
+Open `/register` in the frontend, create an account, then sign in.
+
+Anyone who can reach the endpoint while it is enabled can create an active developer account.
+The endpoint does not verify email ownership. Keep it disabled on public deployments without
+an access gate, and apply rate limits at the proxy when exposing it to untrusted traffic.
 
 ### Frontend
 

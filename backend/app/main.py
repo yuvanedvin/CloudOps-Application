@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -24,7 +25,7 @@ ingestion. GitHub Actions remains responsible for the actual build and deploy.
 TAGS_METADATA = [
     {"name": "System", "description": "Service metadata and discovery."},
     {"name": "Health", "description": "Liveness and readiness probes."},
-    {"name": "Authentication", "description": "Login and current-user identity."},
+    {"name": "Authentication", "description": "Registration, login, and current-user identity."},
     {"name": "Users", "description": "Administrative user management."},
     {"name": "Applications", "description": "Application registry."},
     {"name": "Environments", "description": "Per-application environment configuration."},
@@ -81,6 +82,15 @@ def create_app() -> FastAPI:
     @app.exception_handler(AppError)
     async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # Validation errors can otherwise echo submitted credentials.
+        detail = [
+            {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+            for error in exc.errors()
+        ]
+        return JSONResponse(status_code=422, content={"detail": detail})
 
     @app.get("/", tags=["System"], summary="API information")
     def root() -> dict[str, str]:

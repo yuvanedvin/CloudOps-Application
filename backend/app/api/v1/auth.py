@@ -5,12 +5,22 @@ from app.api.deps import get_current_user
 from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.auth import LoginRequest, RegistrationRequest, TokenResponse
 from app.schemas.user import UserRead
 from app.services.audit_service import AuditService
 from app.services.user_service import UserService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post(
+    "/register",
+    response_model=UserRead,
+    status_code=status.HTTP_201_CREATED,
+    responses={403: {"description": "Registration disabled"}, 409: {"description": "Email used"}},
+)
+def register(payload: RegistrationRequest, db: Session = Depends(get_db)) -> User:
+    return UserService(db).register(payload)
 
 
 @router.post("/login", response_model=TokenResponse)

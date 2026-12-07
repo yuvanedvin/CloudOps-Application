@@ -19,6 +19,12 @@ export interface TokenResponse {
   user: User;
 }
 
+export interface RegistrationRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
 export interface Application {
   id: string;
   name: string;

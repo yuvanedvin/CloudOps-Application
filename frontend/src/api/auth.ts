@@ -1,5 +1,12 @@
 import { apiRequest } from './client';
-import type { TokenResponse, User } from '../types';
+import type { RegistrationRequest, TokenResponse, User } from '../types';
+
+export async function register(payload: RegistrationRequest): Promise<User> {
+  return apiRequest<User>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
 
 export async function login(email: string, password: string): Promise<TokenResponse> {
   return apiRequest<TokenResponse>('/auth/login', {
