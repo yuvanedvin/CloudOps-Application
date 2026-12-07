@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "local-development-secret-change-me"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+    allow_self_registration: bool = False
 
     cors_origins: str = "http://localhost:5173,http://localhost:4173"
 

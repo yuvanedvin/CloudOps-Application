@@ -589,6 +589,7 @@ The following routes are implemented in the Phase 0 scaffold. Paths are relative
 | Area | Method and path | Access |
 | --- | --- | --- |
 | Auth | `POST /auth/login` | Public |
+| Auth | `POST /auth/register` | Public when `ALLOW_SELF_REGISTRATION=true` |
 | Auth | `GET /auth/me` | Authenticated |
 | Users | `GET/POST /users` | Admin |
 | Users | `GET/PATCH /users/{id}` | Admin |

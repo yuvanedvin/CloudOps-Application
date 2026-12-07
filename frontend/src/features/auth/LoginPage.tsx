@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { getErrorMessage } from '../../api/client';
 import { useAuth } from './useAuth';
@@ -9,8 +9,9 @@ export function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState('admin@cloudops.dev');
-  const [password, setPassword] = useState('ChangeMe123!');
+  const registeredEmail = (location.state as { registeredEmail?: string } | null)?.registeredEmail;
+  const [email, setEmail] = useState(registeredEmail ?? '');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -67,6 +68,7 @@ export function LoginPage() {
           </div>
 
           {error && <div className="alert alert-error">{error}</div>}
+          {registeredEmail && <p role="status">Account created. Sign in with your new password.</p>}
 
           <label className="field">
             <span>Email</span>
@@ -93,6 +95,8 @@ export function LoginPage() {
           <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>
+
+          <Link to="/register">Create an account</Link>
 
           <p className="login-hint">
             Local demo accounts are listed in the repository README. Disable them with
